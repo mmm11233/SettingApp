@@ -7,18 +7,45 @@
 
 import SwiftUI
 
-struct ContentView: View {
+// MARK: - Model
+struct SettingItem: Identifiable {
+    let id = UUID()
+    var name: String
+    var isOn: Bool
+}
+
+// MARK: - View
+struct SettingsListView: View {
+    @State private var settings: [SettingItem] = [
+        SettingItem(name: "Wi-Fi", isOn: false),
+        SettingItem(name: "Storage", isOn: true),
+        SettingItem(name: "Mobile data", isOn: false),
+        SettingItem(name: "Bluetooth", isOn: true),
+        SettingItem(name: "Notifications", isOn: false)
+    ]
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            List {
+                ForEach(settings.indices, id: \.self) { index in
+                    HStack {
+                        Text(settings[index].name)
+                        Spacer()
+                        Toggle("", isOn: Binding(
+                            get: { settings[index].isOn },
+                            set: { newValue in
+                                settings[index].isOn = newValue
+                            }
+                        ))
+                        .labelsHidden()
+                    }
+                }
+            }
+            .navigationTitle("Settings")
         }
-        .padding()
     }
 }
 
 #Preview {
-    ContentView()
+    SettingsListView()
 }
